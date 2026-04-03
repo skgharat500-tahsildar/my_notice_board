@@ -1,0 +1,576 @@
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+.nb{background:#1565C0;padding:11px 16px;border-radius:var(--border-radius-lg) var(--border-radius-lg) 0 0;display:flex;align-items:center;justify-content:space-between}
+.nb-title{color:#fff;font-size:15px;font-weight:500}
+.nb-sub{color:#90CAF9;font-size:10px;margin-top:2px}
+.nb-clock{color:#fff;font-size:20px;font-weight:500;font-family:monospace}
+.nb-date{color:#90CAF9;font-size:10px;text-align:right;margin-top:2px}
+.ribbon{background:#0D47A1;padding:4px 16px;display:flex;gap:16px;border-bottom:2px solid #FF6F00;flex-wrap:wrap;align-items:center}
+.ri{color:#90CAF9;font-size:10px}.ri span{color:#fff;font-weight:500}
+
+/* Search bar */
+.search-bar{background:#0A2D6E;padding:7px 14px;display:flex;align-items:center;gap:10px;border-bottom:0.5px solid rgba(255,255,255,0.1)}
+.search-wrap{flex:1;position:relative;max-width:480px}
+.search-input{width:100%;background:rgba(255,255,255,0.12);border:0.5px solid rgba(255,255,255,0.25);border-radius:20px;padding:6px 14px 6px 34px;font-size:12px;color:#fff;outline:none}
+.search-input::placeholder{color:#90CAF9}
+.search-input:focus{background:rgba(255,255,255,0.18);border-color:rgba(255,255,255,0.5)}
+.search-icon{position:absolute;left:11px;top:50%;transform:translateY(-50%);opacity:.6}
+.search-clear{position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;color:#90CAF9;cursor:pointer;font-size:14px;display:none}
+.search-stats{color:#90CAF9;font-size:11px;white-space:nowrap}
+.search-highlight{background:#FFD54F;color:#212121;border-radius:2px;padding:0 1px}
+
+/* Layout */
+.body{display:grid;grid-template-columns:1fr 1fr 1fr 188px;gap:0;background:var(--color-background-secondary);min-height:460px}
+.col{border-right:0.5px solid var(--color-border-tertiary);display:flex;flex-direction:column}
+.col:last-child{border-right:none}
+.col-hd{padding:7px 11px;display:flex;align-items:center;gap:6px}
+.col-hd-title{color:#fff;font-size:12px;font-weight:500;flex:1}
+.col-hd svg{flex-shrink:0}
+.col-body{padding:8px 10px;flex:1}
+.tab-pills{display:flex;gap:4px;padding:6px 10px;background:var(--color-background-primary);border-bottom:0.5px solid var(--color-border-tertiary)}
+.pill{flex:1;padding:4px 2px;font-size:10px;font-weight:500;text-align:center;border-radius:4px;cursor:pointer;color:var(--color-text-secondary);border:0.5px solid var(--color-border-tertiary);background:var(--color-background-primary)}
+.pill.active{background:#1565C0;color:#fff;border-color:#1565C0}
+.add-btn{background:none;border:0.5px solid rgba(255,255,255,0.4);border-radius:4px;padding:2px 7px;font-size:10px;cursor:pointer;color:#fff}
+.add-btn:hover{background:rgba(255,255,255,0.15)}
+
+/* ---- AUTO COLOR CODED TASK ITEMS ---- */
+.task-item{display:flex;gap:0;align-items:stretch;border-radius:6px;margin-bottom:5px;overflow:hidden;border:0.5px solid var(--color-border-tertiary)}
+.task-item:last-child{margin-bottom:0}
+.task-stripe{width:5px;flex-shrink:0}
+.task-inner{display:flex;gap:7px;align-items:flex-start;padding:7px 8px;flex:1;background:var(--color-background-primary)}
+.task-inner:hover{background:var(--color-background-secondary)}
+.chk{width:15px;height:15px;border-radius:3px;border:1.5px solid var(--color-border-secondary);flex-shrink:0;margin-top:2px;cursor:pointer;display:flex;align-items:center;justify-content:center;background:var(--color-background-primary)}
+.chk.done{background:#1565C0;border-color:#1565C0}
+.chk svg{display:none}.chk.done svg{display:block}
+.task-title{font-size:11px;font-weight:500;color:var(--color-text-primary);line-height:1.35}
+.task-title.struck{text-decoration:line-through;color:var(--color-text-secondary)}
+.task-meta{font-size:9px;color:var(--color-text-secondary);margin-top:2px;display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.task-badge{font-size:9px;padding:1px 6px;border-radius:3px;font-weight:500;border:0.5px solid}
+.task-type-pill{font-size:9px;padding:1px 6px;border-radius:3px;font-weight:500;display:inline-flex;align-items:center;gap:3px}
+
+/* Color schemes per type */
+.type-leave   .task-stripe{background:#E24B4A}
+.type-leave   .task-inner{background:#FFF5F5}
+.type-leave   .task-badge{background:#FCEBEE;color:#A32D2D;border-color:#F09595}
+.type-baithak .task-stripe{background:#E8A000}
+.type-baithak .task-inner{background:#FFFBEE}
+.type-baithak .task-badge{background:#FFF8E1;color:#633806;border-color:#FAC775}
+.type-urgent  .task-stripe{background:#E24B4A}
+.type-urgent  .task-inner{background:#FFF5F5}
+.type-urgent  .task-badge{background:#FCEBEE;color:#A32D2D;border-color:#F09595}
+.type-normal  .task-stripe{background:#1565C0}
+.type-normal  .task-inner{background:var(--color-background-primary)}
+.type-normal  .task-badge{background:#E3F2FD;color:#0C447C;border-color:#90CAF9}
+.type-field   .task-stripe{background:#2E7D32}
+.type-field   .task-inner{background:#F6FBF4}
+.type-field   .task-badge{background:#EAF3DE;color:#3B6D11;border-color:#97C459}
+.type-report  .task-stripe{background:#7F77DD}
+.type-report  .task-inner{background:#F5F4FF}
+.type-report  .task-badge{background:#EEEDFE;color:#3C3489;border-color:#AFA9EC}
+
+/* Notice items */
+.ni{padding:6px 0;border-bottom:0.5px solid var(--color-border-tertiary);display:flex;gap:6px;align-items:flex-start}
+.ni:last-child{border-bottom:none;padding-bottom:0}
+.nd{width:7px;height:7px;border-radius:50%;flex-shrink:0;margin-top:3px}
+.nt{font-size:11px;color:var(--color-text-primary);line-height:1.4}
+.ndt{font-size:9px;color:var(--color-text-secondary);margin-top:1px}
+.badge{display:inline-block;font-size:9px;padding:0px 5px;border-radius:3px;font-weight:500;margin-left:4px;border:0.5px solid}
+
+/* Timeline */
+.tl-item{display:flex;gap:7px;padding:6px 0;border-bottom:0.5px solid var(--color-border-tertiary);align-items:flex-start}
+.tl-item:last-child{border-bottom:none;padding-bottom:0}
+.tl-pill{background:#E3F2FD;border:0.5px solid #90CAF9;border-radius:5px;padding:2px 5px;text-align:center;flex-shrink:0;min-width:40px}
+.tl-pd{font-size:12px;font-weight:500;color:#0C447C;line-height:1}
+.tl-pm{font-size:8px;color:#185FA5}
+.tl-diff{font-size:8px;border-radius:3px;padding:1px 3px;margin-top:2px;font-weight:500}
+.tl-txt{font-size:11px;font-weight:500;color:var(--color-text-primary);line-height:1.35}
+.tl-sub{font-size:10px;color:var(--color-text-secondary);margin-top:1px}
+.tl-urg{border-left:2px solid #E24B4A;padding-left:5px}
+.tl-nor{border-left:2px solid #378ADD;padding-left:5px}
+.tl-don{border-left:2px solid #639922;padding-left:5px}
+
+/* Baithak */
+.b-item{border-radius:5px;padding:7px 8px;margin-bottom:6px;border-left:4px solid #E8A000;background:#FFFBEE}
+.b-item:last-child{margin-bottom:0}
+.b-title{font-size:11px;font-weight:500;color:#412402;margin-bottom:2px}
+.b-meta{font-size:9px;color:#633806}
+.b-ag{margin-top:4px}
+.b-ag-row{font-size:10px;color:#412402;display:flex;gap:4px;padding:2px 0}
+.b-ag-n{width:13px;height:13px;border-radius:50%;background:#E8A000;color:#fff;font-size:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-weight:500}
+
+/* Calendar */
+.cal-col{background:var(--color-background-primary);display:flex;flex-direction:column}
+.cal-nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.cal-btn{background:none;border:0.5px solid var(--color-border-secondary);border-radius:3px;padding:1px 6px;font-size:11px;cursor:pointer;color:var(--color-text-primary)}
+.cal-month{font-size:11px;font-weight:500;color:#0C447C}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:1px}
+.cal-dn{text-align:center;font-size:9px;color:var(--color-text-secondary);padding:2px 0;font-weight:500}
+.cal-day{text-align:center;font-size:10px;padding:3px 0;color:var(--color-text-primary);line-height:1}
+.cal-day.today{background:#1565C0;color:#fff;font-weight:500;border-radius:50%;width:18px;height:18px;display:flex;align-items:center;justify-content:center;margin:0 auto}
+.cal-day.has-event::after{content:'';display:block;width:3px;height:3px;border-radius:50%;background:#FF6F00;margin:1px auto 0}
+.cal-day.other{color:var(--color-text-tertiary)}
+.cal-day.sun{color:#C62828}
+.hol-row{display:flex;justify-content:space-between;padding:3px 0;border-bottom:0.5px solid var(--color-border-tertiary);font-size:10px}
+.hol-row:last-child{border-bottom:none}
+.empty{font-size:11px;color:var(--color-text-secondary);text-align:center;padding:14px 0}
+
+/* Search highlight */
+.hl{background:#FFD54F;color:#212121;border-radius:2px;padding:0 1px}
+.search-hidden{display:none !important}
+
+/* Color legend */
+.legend{display:flex;gap:8px;flex-wrap:wrap;padding:5px 14px;background:var(--color-background-primary);border-bottom:0.5px solid var(--color-border-tertiary)}
+.leg-item{display:flex;align-items:center;gap:4px;font-size:10px;color:var(--color-text-secondary)}
+.leg-dot{width:8px;height:8px;border-radius:2px;flex-shrink:0}
+
+/* Modal */
+.modal-ov{display:none;background:rgba(0,0,0,0.4);padding:20px 12px;align-items:center;justify-content:center;min-height:200px}
+.modal-ov.open{display:flex}
+.modal{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:14px 16px;width:100%;max-width:340px}
+.modal h3{font-size:12px;font-weight:500;margin-bottom:10px;color:#0C447C;border-bottom:2px solid #1565C0;padding-bottom:5px}
+.modal input,.modal select,.modal textarea{width:100%;margin-bottom:7px;font-size:11px;border:0.5px solid var(--color-border-secondary);border-radius:4px;padding:5px 8px;background:var(--color-background-primary);color:var(--color-text-primary)}
+.modal textarea{resize:none;height:50px}
+.modal-btns{display:flex;gap:8px;margin-top:2px}
+.modal-btns button{flex:1;padding:6px;font-size:11px;border-radius:4px;cursor:pointer;font-weight:500}
+.btn-save{background:#1565C0;color:#fff;border:none}
+.btn-cancel{background:none;border:0.5px solid var(--color-border-secondary);color:var(--color-text-primary)}
+.flbl{font-size:9px;color:var(--color-text-secondary);margin-bottom:2px;margin-top:3px;display:block}
+</style>
+
+<div style="border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);overflow:hidden">
+
+<!-- Header -->
+<div class="nb">
+  <div>
+    <div class="nb-title">कार्यालय तहसीलदार कुटरू — शासकीय सूचना पट्ट</div>
+    <div class="nb-sub">जिला बीजापुर, छत्तीसगढ़ &nbsp;|&nbsp; राजस्व विभाग &nbsp;|&nbsp; वित्तीय वर्ष 2026-27</div>
+  </div>
+  <div style="text-align:right">
+    <div class="nb-clock" id="clock">00:00:00</div>
+    <div class="nb-date" id="dateStr"></div>
+  </div>
+</div>
+
+<div class="ribbon">
+  <div class="ri">प्रभारी: <span>तहसीलदार कुटरू</span></div>
+  <div class="ri">तहसील: <span>कुटरू</span></div>
+  <div class="ri">हल्का: <span>10</span></div>
+  <div class="ri">ग्राम: <span>97</span></div>
+  <div class="ri">जनगणना: <span>चरण 1 जारी</span></div>
+</div>
+
+<!-- Search bar -->
+<div class="search-bar">
+  <div class="search-wrap">
+    <svg class="search-icon" width="14" height="14" viewBox="0 0 24 24" fill="#90CAF9"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+    <input class="search-input" id="searchInput" type="text" placeholder="खोजें — कार्य, सूचना, बैठक, समय-सीमा..." oninput="doSearch(this.value)" />
+    <button class="search-clear" id="searchClear" onclick="clearSearch()">✕</button>
+  </div>
+  <div class="search-stats" id="searchStats"></div>
+</div>
+
+<!-- Color legend -->
+<div class="legend">
+  <div style="font-size:10px;color:var(--color-text-secondary);font-weight:500;margin-right:4px">रंग संकेत:</div>
+  <div class="leg-item"><div class="leg-dot" style="background:#E24B4A"></div>अवकाश (लाल)</div>
+  <div class="leg-item"><div class="leg-dot" style="background:#E8A000"></div>बैठक (पीला)</div>
+  <div class="leg-item"><div class="leg-dot" style="background:#2E7D32"></div>क्षेत्र कार्य (हरा)</div>
+  <div class="leg-item"><div class="leg-dot" style="background:#7F77DD"></div>रिपोर्ट/अभिलेख (बैंगनी)</div>
+  <div class="leg-item"><div class="leg-dot" style="background:#1565C0"></div>सामान्य कार्य (नीला)</div>
+</div>
+
+<!-- 4-column body -->
+<div class="body">
+
+  <!-- COL 1: Switchable -->
+  <div class="col">
+    <div class="tab-pills">
+      <div class="pill active" onclick="setCol1('aaj')">📌 आज के कार्य</div>
+      <div class="pill" onclick="setCol1('baithak')">🏛 बैठक</div>
+    </div>
+    <div class="col-hd" id="col1hd" style="background:#1565C0">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="#fff"><path d="M9 16.2L4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2z"/></svg>
+      <span class="col-hd-title">आज के कार्य</span>
+      <button class="add-btn" onclick="openModal('task')">+ जोड़ें</button>
+    </div>
+    <div class="col-body" id="col1body"></div>
+  </div>
+
+  <!-- COL 2: Timeline -->
+  <div class="col">
+    <div style="height:36px"></div>
+    <div class="col-hd" style="background:#1565C0">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="#fff"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67V7z"/></svg>
+      <span class="col-hd-title">आगामी समय-सीमाएँ</span>
+      <button class="add-btn" onclick="openModal('timeline')">+ जोड़ें</button>
+    </div>
+    <div class="col-body" id="col2body"></div>
+  </div>
+
+  <!-- COL 3: Notices -->
+  <div class="col">
+    <div style="height:36px"></div>
+    <div class="col-hd" style="background:#1565C0">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="#fff"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg>
+      <span class="col-hd-title">शासकीय सूचनाएँ</span>
+      <button class="add-btn" onclick="openModal('notice')">+ जोड़ें</button>
+    </div>
+    <div class="col-body" id="col3body">
+      <div class="ni" data-search="जनगणना 2027 मकान गणना अतिआवश्यक"><div class="nd" style="background:#E24B4A"></div><div><div class="nt">जनगणना 2027 — मकान गणना<span class="badge" style="background:#FCEBEE;color:#A32D2D;border-color:#F09595">अतिआवश्यक</span></div><div class="ndt">01 अप्र – 30 जून 2026</div></div></div>
+      <div class="ni" data-search="साप्ताहिक समीक्षा पटवारी बैठक"><div class="nd" style="background:#1565C0"></div><div><div class="nt">साप्ताहिक समीक्षा — समस्त पटवारी</div><div class="ndt">प्रत्येक शनिवार 10:00 बजे</div></div></div>
+      <div class="ni" data-search="भू-अभिलेख सुधार अभियान जारी"><div class="nd" style="background:#2E7D32"></div><div><div class="nt">भू-अभिलेख सुधार अभियान<span class="badge" style="background:#EAF3DE;color:#3B6D11;border-color:#97C459">जारी</span></div><div class="ndt">15 मार्च – 15 मई 2026</div></div></div>
+      <div class="ni" data-search="प्रधानमंत्री आवास लाभार्थी सूची"><div class="nd" style="background:#7F77DD"></div><div><div class="nt">पी.एम. आवास — लाभार्थी सूची</div><div class="ndt">अंतिम तिथि: 20 अप्रैल 2026</div></div></div>
+      <div class="ni" data-search="app प्रशिक्षण प्रगणक geotag"><div class="nd" style="background:#FF6F00"></div><div><div class="nt">App प्रशिक्षण — समस्त प्रगणक</div><div class="ndt">10 अप्रैल — सभाकक्ष कुटरू</div></div></div>
+    </div>
+  </div>
+
+  <!-- COL 4: Calendar -->
+  <div class="col cal-col">
+    <div style="height:36px"></div>
+    <div class="col-hd" style="background:#1565C0">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="#fff"><path d="M19 3h-1V1h-2v2H8V1H6v2H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V8h14v11z"/></svg>
+      <span class="col-hd-title">मासिक दिनदर्शिका</span>
+    </div>
+    <div class="col-body" style="padding:8px 10px">
+      <div class="cal-nav">
+        <button class="cal-btn" onclick="changeMonth(-1)">&#8249;</button>
+        <span class="cal-month" id="calMonth"></span>
+        <button class="cal-btn" onclick="changeMonth(1)">&#8250;</button>
+      </div>
+      <div class="cal-grid" id="calGrid"></div>
+      <div style="margin-top:10px;background:#0D47A1;border-radius:6px;padding:7px 9px;text-align:center">
+        <div style="color:#90CAF9;font-size:9px">आज शेष कार्य</div>
+        <div style="color:#fff;font-size:20px;font-weight:500;margin-top:1px" id="pendingCount">0</div>
+      </div>
+      <div style="margin-top:8px;background:#FFF8E1;border:0.5px solid #FAC775;border-radius:6px;padding:7px 9px">
+        <div style="font-size:9px;color:#854F0B;font-weight:500;margin-bottom:2px">अगली समय-सीमा</div>
+        <div style="font-size:10px;color:#633806;font-weight:500" id="nextDeadline">—</div>
+      </div>
+      <div style="margin-top:10px">
+        <div style="font-size:10px;font-weight:500;color:#0C447C;margin-bottom:4px;padding-bottom:3px;border-bottom:0.5px solid var(--color-border-tertiary)">शासकीय अवकाश</div>
+        <div class="hol-row"><span style="color:var(--color-text-primary)">रामनवमी</span><span style="color:#C62828">06 अप्र</span></div>
+        <div class="hol-row"><span style="color:var(--color-text-primary)">महावीर जयंती</span><span style="color:#C62828">10 अप्र</span></div>
+        <div class="hol-row"><span style="color:var(--color-text-primary)">अंबेडकर जयंती</span><span style="color:#C62828">14 अप्र</span></div>
+        <div class="hol-row"><span style="color:var(--color-text-primary)">अक्षय तृतीया</span><span style="color:var(--color-text-secondary)">29 अप्र</span></div>
+        <div class="hol-row"><span style="color:var(--color-text-primary)">श्रमिक दिवस</span><span style="color:#C62828">01 मई</span></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-ov" id="modalOv">
+  <div class="modal">
+    <h3 id="modalTitle">नई प्रविष्टि</h3>
+    <label class="flbl">शीर्षक / विषय</label>
+    <input type="text" id="mText" placeholder="विषय लिखें..." />
+    <div id="fTask" style="display:none">
+      <label class="flbl">कार्य का प्रकार (रंग निर्धारण के लिए)</label>
+      <select id="mTaskType">
+        <option value="normal">सामान्य कार्य (नीला)</option>
+        <option value="leave">अवकाश (लाल)</option>
+        <option value="baithak">बैठक (पीला)</option>
+        <option value="field">क्षेत्र कार्य (हरा)</option>
+        <option value="report">रिपोर्ट / अभिलेख (बैंगनी)</option>
+        <option value="urgent">अतिआवश्यक (लाल)</option>
+      </select>
+      <label class="flbl">समय</label><input type="time" id="mTime" />
+    </div>
+    <div id="fTl" style="display:none">
+      <label class="flbl">अंतिम तिथि</label><input type="date" id="mDate" />
+      <label class="flbl">प्रकार</label>
+      <select id="mType"><option value="urgent">अतिआवश्यक</option><option value="normal" selected>सामान्य</option><option value="info">सूचनार्थ</option></select>
+      <label class="flbl">विवरण</label><textarea id="mDesc" placeholder="विवरण..."></textarea>
+    </div>
+    <div id="fBaithak" style="display:none">
+      <label class="flbl">दिनांक</label><input type="date" id="mBDate" />
+      <label class="flbl">समय</label><input type="time" id="mBTime" />
+      <label class="flbl">स्थान</label><input type="text" id="mBPlace" placeholder="कार्यालय सभाकक्ष" />
+      <label class="flbl">कार्य-सूची</label><textarea id="mBAgenda" placeholder="1. पहला विषय&#10;2. दूसरा विषय"></textarea>
+    </div>
+    <div id="fNotice" style="display:none">
+      <label class="flbl">दिनांक / अवधि</label><input type="text" id="mNDate" placeholder="10 अप्रैल 2026" />
+      <label class="flbl">प्रकार</label>
+      <select id="mNType"><option value="urgent">अतिआवश्यक</option><option value="normal" selected>सामान्य</option><option value="info">सूचनार्थ</option></select>
+    </div>
+    <div class="modal-btns">
+      <button class="btn-cancel" onclick="closeModal()">रद्द करें</button>
+      <button class="btn-save" onclick="saveItem()">प्रविष्ट करें</button>
+    </div>
+  </div>
+</div>
+
+<script>
+var cY,cM,tod=new Date();cY=tod.getFullYear();cM=tod.getMonth();
+var mMode='task',col1Mode='aaj',nextId=20,searchQ='';
+var months=['जनवरी','फरवरी','मार्च','अप्रैल','मई','जून','जुलाई','अगस्त','सितंबर','अक्टूबर','नवंबर','दिसंबर'];
+var mS=['जन','फर','मार','अप्र','मई','जून','जुल','अग','सित','अक्त','नव','दिस'];
+var wdays=['रविवार','सोमवार','मंगलवार','बुधवार','गुरुवार','शुक्रवार','शनिवार'];
+var dayN=['र','सो','मं','बु','गु','शु','श'];
+
+var typeConfig={
+  leave:  {label:'अवकाश',     stripe:'#E24B4A',bg:'#FFF5F5',badgeBg:'#FCEBEE',badgeC:'#A32D2D',badgeBc:'#F09595'},
+  baithak:{label:'बैठक',      stripe:'#E8A000',bg:'#FFFBEE',badgeBg:'#FFF8E1',badgeC:'#633806',badgeBc:'#FAC775'},
+  urgent: {label:'अतिआवश्यक', stripe:'#E24B4A',bg:'#FFF5F5',badgeBg:'#FCEBEE',badgeC:'#A32D2D',badgeBc:'#F09595'},
+  normal: {label:'सामान्य',   stripe:'#1565C0',bg:'',       badgeBg:'#E3F2FD',badgeC:'#0C447C',badgeBc:'#90CAF9'},
+  field:  {label:'क्षेत्र कार्य',stripe:'#2E7D32',bg:'#F6FBF4',badgeBg:'#EAF3DE',badgeC:'#3B6D11',badgeBc:'#97C459'},
+  report: {label:'रिपोर्ट',   stripe:'#7F77DD',bg:'#F5F4FF',badgeBg:'#EEEDFE',badgeC:'#3C3489',badgeBc:'#AFA9EC'},
+};
+
+var tasks=[
+  {id:1,title:'प्रगणक नियुक्ति आदेश — समीक्षा',time:'10:00',type:'urgent',done:false},
+  {id:2,title:'साप्ताहिक उपस्थिति पंजिका अद्यतन',time:'11:30',type:'report',done:false},
+  {id:3,title:'जनगणना निर्देशिका — वितरण',time:'14:00',type:'field',done:false},
+  {id:4,title:'राजस्व न्यायालय समीक्षा बैठक',time:'15:00',type:'baithak',done:false},
+  {id:5,title:'ग्रीष्मकालीन अवकाश — हल्का 3',time:'',type:'leave',done:false},
+];
+var timelines=[
+  {date:new Date(2026,3,5),title:'प्रगणक नियुक्ति आदेश',desc:'97 ग्रामों हेतु',type:'urgent'},
+  {date:new Date(2026,3,10),title:'App प्रशिक्षण',desc:'Geotag_photo_map कुटरू',type:'urgent'},
+  {date:new Date(2026,3,20),title:'पी.एम. आवास — अंतिम सूची',desc:'जिला कार्यालय प्रेषण',type:'normal'},
+  {date:new Date(2026,4,1),title:'चरण 1 — प्रथम समीक्षा',desc:'जनगणना प्रगति',type:'normal'},
+  {date:new Date(2026,4,15),title:'भू-अभिलेख — अंतिम तिथि',desc:'97 ग्राम पूर्ण',type:'normal'},
+  {date:new Date(2026,5,30),title:'चरण 1 — लक्ष्य पूर्णता',desc:'मकान गणना 100%',type:'info'},
+];
+var baithaks=[
+  {date:new Date(2026,3,5),title:'जनगणना — प्रगणक नियुक्ति',time:'11:00',place:'कार्यालय सभाकक्ष',agenda:['97 ग्राम हेतु नियुक्ति','App प्रशिक्षण तिथि']},
+  {date:new Date(2026,2,29),title:'साप्ताहिक समीक्षा बैठक',time:'10:00',place:'कार्यालय सभाकक्ष',agenda:['भू-अभिलेख समीक्षा','लंबित प्रकरण']},
+];
+
+// ── Search ──────────────────────────────────────────────────────
+function doSearch(q){
+  searchQ=q.trim().toLowerCase();
+  var clr=document.getElementById('searchClear');
+  clr.style.display=searchQ?'block':'none';
+  var total=0,found=0;
+
+  // Search tasks
+  if(col1Mode==='aaj'){
+    document.querySelectorAll('.task-item').forEach(function(el){
+      var text=(el.dataset.search||'').toLowerCase();
+      var match=!searchQ||text.includes(searchQ);
+      el.classList.toggle('search-hidden',!match);
+      total++;if(match)found++;
+      if(searchQ&&match) highlightEl(el,searchQ);
+      else removeHighlight(el);
+    });
+  }
+
+  // Search timeline
+  document.querySelectorAll('#col2body .tl-item').forEach(function(el){
+    var text=(el.dataset.search||'').toLowerCase();
+    var match=!searchQ||text.includes(searchQ);
+    el.classList.toggle('search-hidden',!match);
+    total++;if(match)found++;
+    if(searchQ&&match)highlightEl(el,searchQ);
+    else removeHighlight(el);
+  });
+
+  // Search notices
+  document.querySelectorAll('#col3body .ni').forEach(function(el){
+    var text=(el.dataset.search||'').toLowerCase();
+    var match=!searchQ||text.includes(searchQ);
+    el.classList.toggle('search-hidden',!match);
+    total++;if(match)found++;
+    if(searchQ&&match)highlightEl(el,searchQ);
+    else removeHighlight(el);
+  });
+
+  // Search baithak
+  document.querySelectorAll('.b-item').forEach(function(el){
+    var text=(el.dataset.search||'').toLowerCase();
+    var match=!searchQ||text.includes(searchQ);
+    el.classList.toggle('search-hidden',!match);
+    total++;if(match)found++;
+  });
+
+  var stats=document.getElementById('searchStats');
+  stats.textContent=searchQ?(found+' परिणाम मिले'):'';
+}
+
+function highlightEl(el,q){
+  el.querySelectorAll('.tl-txt,.task-title,.nt,.b-title').forEach(function(span){
+    var orig=span.dataset.orig||(span.dataset.orig=span.textContent);
+    var re=new RegExp('('+q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','gi');
+    span.innerHTML=orig.replace(re,'<span class="hl">$1</span>');
+  });
+}
+function removeHighlight(el){
+  el.querySelectorAll('.tl-txt,.task-title,.nt,.b-title').forEach(function(span){
+    if(span.dataset.orig)span.textContent=span.dataset.orig;
+  });
+}
+function clearSearch(){
+  document.getElementById('searchInput').value='';
+  doSearch('');
+}
+
+// ── Col1 ─────────────────────────────────────────────────────────
+function setCol1(mode){
+  col1Mode=mode;
+  document.querySelectorAll('.pill').forEach(function(p,i){p.classList.toggle('active',['aaj','baithak'][i]===mode);});
+  var cfgs={
+    aaj:{title:'आज के कार्य',btn:'task',bg:'#1565C0'},
+    baithak:{title:'बैठक अभिलेख',btn:'baithak',bg:'#E8A000'},
+  };
+  var c=cfgs[mode];
+  var hd=document.getElementById('col1hd');
+  hd.style.background=c.bg;
+  hd.innerHTML=(mode==='aaj'
+    ?'<svg width="14" height="14" viewBox="0 0 24 24" fill="#fff"><path d="M9 16.2L4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2z"/></svg>'
+    :'<svg width="14" height="14" viewBox="0 0 24 24" fill="#fff"><path d="M17 12h-5v5h5v-5zM16 1v2H8V1H6v2H5c-1.11 0-1.99.9-1.99 2L3 19c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2h-1V1h-2zm3 18H5V8h14v11z"/></svg>')
+    +'<span class="col-hd-title">'+c.title+'</span><button class="add-btn" onclick="openModal(\''+c.btn+'\')">+ जोड़ें</button>';
+  renderCol1();
+}
+
+function renderCol1(){
+  var el=document.getElementById('col1body');el.innerHTML='';
+  if(col1Mode==='aaj'){
+    tasks.forEach(function(t){
+      var cfg=typeConfig[t.type]||typeConfig.normal;
+      var d=document.createElement('div');
+      d.className='task-item';
+      d.dataset.search=(t.title+' '+cfg.label+' '+(t.time||'')).toLowerCase();
+      d.innerHTML='<div class="task-stripe" style="background:'+cfg.stripe+'"></div>'
+        +'<div class="task-inner" style="'+(cfg.bg?'background:'+cfg.bg:'')+'display:flex;gap:7px;align-items:flex-start;padding:7px 8px;flex:1">'
+        +'<div class="chk'+(t.done?' done':'')+'" onclick="toggleTask('+t.id+')">'
+        +'<svg width="9" height="9" viewBox="0 0 24 24" fill="#fff"><path d="M9 16.2L4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2z"/></svg></div>'
+        +'<div style="flex:1"><div class="task-title'+(t.done?' struck':'')+'">'+t.title+'</div>'
+        +'<div class="task-meta">'+(t.time?'<span>'+t.time+' बजे</span>':'')
+        +'<span class="task-badge" style="background:'+cfg.badgeBg+';color:'+cfg.badgeC+';border-color:'+cfg.badgeBc+'">'+cfg.label+'</span></div></div>'
+        +'</div>';
+      el.appendChild(d);
+    });
+    if(!tasks.length)el.innerHTML='<div class="empty">कोई कार्य नहीं।</div>';
+  } else {
+    baithaks.forEach(function(b){
+      var fdt=b.date.toLocaleDateString('hi-IN',{day:'2-digit',month:'long',year:'numeric'});
+      var isToday=b.date.toDateString()===tod.toDateString();
+      var agHtml=(b.agenda||[]).map(function(a,i){return '<div class="b-ag-row"><div class="b-ag-n">'+(i+1)+'</div>'+a+'</div>';}).join('');
+      var d=document.createElement('div');d.className='b-item';
+      d.dataset.search=(b.title+' '+fdt+' '+(b.place||'')+(b.agenda||[]).join(' ')).toLowerCase();
+      d.innerHTML='<div class="b-title">'+b.title+(isToday?' <span style="background:#FF6F00;color:#fff;font-size:8px;padding:1px 5px;border-radius:3px">आज</span>':'')+'</div>'
+        +'<div class="b-meta">'+fdt+(b.time?' · '+b.time+' बजे':'')+(b.place?' · '+b.place:'')+'</div>'
+        +(agHtml?'<div class="b-ag">'+agHtml+'</div>':'');
+      el.appendChild(d);
+    });
+    if(!baithaks.length)el.innerHTML='<div class="empty">कोई बैठक नहीं।</div>';
+  }
+  updatePending();
+  if(searchQ)doSearch(searchQ);
+}
+
+function renderCol2(){
+  var el=document.getElementById('col2body');el.innerHTML='';
+  var now=new Date();
+  var list=timelines.filter(function(t){return Math.ceil((t.date-now)/864e5)>=-2&&Math.ceil((t.date-now)/864e5)<=45;});
+  list.forEach(function(t){
+    var diff=Math.ceil((t.date-now)/864e5);
+    var dTxt='',dBg='',dC='';
+    if(diff<0){dTxt='बीत गई';dBg='#F1EFE8';dC='#5F5E5A';}
+    else if(diff===0){dTxt='आज';dBg='#FCEBEE';dC='#A32D2D';}
+    else if(diff===1){dTxt='कल';dBg='#FFF8E1';dC='#854F0B';}
+    else if(diff<=7){dTxt=diff+' दिन';dBg='#FFF8E1';dC='#854F0B';}
+    else{dTxt=diff+' दिन';dBg='#EAF3DE';dC='#3B6D11';}
+    var cls=t.type==='urgent'?'tl-urg':t.type==='info'?'tl-don':'tl-nor';
+    var item=document.createElement('div');item.className='tl-item';
+    item.dataset.search=(t.title+' '+(t.desc||'')+' '+months[t.date.getMonth()]).toLowerCase();
+    item.innerHTML='<div class="tl-pill"><div class="tl-pd">'+t.date.getDate()+'</div>'
+      +'<div class="tl-pm">'+mS[t.date.getMonth()]+'</div>'
+      +'<div class="tl-diff" style="background:'+dBg+';color:'+dC+'">'+dTxt+'</div></div>'
+      +'<div style="flex:1"><div class="tl-txt '+cls+'">'+t.title+'</div>'+(t.desc?'<div class="tl-sub">'+t.desc+'</div>':'')+'</div>';
+    el.appendChild(item);
+  });
+  if(!list.length)el.innerHTML='<div class="empty">कोई समय-सीमा नहीं।</div>';
+  var next=timelines.find(function(t){return t.date>=new Date();});
+  document.getElementById('nextDeadline').textContent=next?(next.date.getDate()+' '+months[next.date.getMonth()]+' — '+next.title):'—';
+  if(searchQ)doSearch(searchQ);
+}
+
+function toggleTask(id){
+  tasks=tasks.map(function(t){return t.id===id?Object.assign({},t,{done:!t.done}):t;});
+  renderCol1();
+}
+function updatePending(){
+  document.getElementById('pendingCount').textContent=tasks.filter(function(t){return !t.done;}).length;
+}
+
+function renderCal(){
+  var el=document.getElementById('calGrid');
+  document.getElementById('calMonth').textContent=months[cM]+' '+cY;
+  el.innerHTML='';
+  dayN.forEach(function(d,i){var dn=document.createElement('div');dn.className='cal-dn'+(i===0?' sun':'');dn.textContent=d;el.appendChild(dn);});
+  var first=new Date(cY,cM,1).getDay();
+  var last=new Date(cY,cM+1,0).getDate();
+  var prev=new Date(cY,cM,0).getDate();
+  for(var i=0;i<first;i++){var d=document.createElement('div');d.className='cal-day other';d.textContent=prev-first+1+i;el.appendChild(d);}
+  for(var d2=1;d2<=last;d2++){
+    var dd=document.createElement('div');
+    var iT=d2===tod.getDate()&&cM===tod.getMonth()&&cY===tod.getFullYear();
+    var iS=new Date(cY,cM,d2).getDay()===0;
+    var hasTl=timelines.some(function(t){return t.date.getDate()===d2&&t.date.getMonth()===cM&&t.date.getFullYear()===cY;});
+    dd.className='cal-day'+(iT?' today':'')+(iS&&!iT?' sun':'')+(hasTl&&!iT?' has-event':'');
+    dd.textContent=d2;el.appendChild(dd);
+  }
+  var rem=(7-(first+last)%7)%7;
+  for(var r=1;r<=rem;r++){var rd=document.createElement('div');rd.className='cal-day other';rd.textContent=r;el.appendChild(rd);}
+}
+function changeMonth(dir){cM+=dir;if(cM>11){cM=0;cY++;}if(cM<0){cM=11;cY--;}renderCal();}
+
+function openModal(mode){
+  mMode=mode;
+  var titles={task:'आज का कार्य जोड़ें',notice:'नई शासकीय सूचना',timeline:'नई समय-सीमा',baithak:'नई बैठक दर्ज करें'};
+  document.getElementById('modalTitle').textContent=titles[mode]||'नई प्रविष्टि';
+  ['fTask','fTl','fBaithak','fNotice'].forEach(function(f){document.getElementById(f).style.display='none';});
+  var show={task:'fTask',timeline:'fTl',baithak:'fBaithak',notice:'fNotice'};
+  if(show[mode])document.getElementById(show[mode]).style.display='block';
+  document.getElementById('modalOv').classList.add('open');
+}
+function closeModal(){document.getElementById('modalOv').classList.remove('open');}
+
+function saveItem(){
+  var txt=document.getElementById('mText').value.trim();if(!txt)return;
+  if(mMode==='task'){
+    var tp=document.getElementById('mTaskType').value;
+    var tm=document.getElementById('mTime').value;
+    tasks.push({id:nextId++,title:txt,time:tm,type:tp,done:false});
+    setCol1('aaj');
+  } else if(mMode==='timeline'){
+    var dt=document.getElementById('mDate').value;
+    var typ=document.getElementById('mType').value;
+    var ds=document.getElementById('mDesc').value.trim();
+    timelines.push({date:dt?new Date(dt+' 00:00'):new Date(),title:txt,desc:ds,type:typ});
+    timelines.sort(function(a,b){return a.date-b.date;});
+    renderCol2();renderCal();
+  } else if(mMode==='baithak'){
+    var bd=document.getElementById('mBDate').value;
+    var bt=document.getElementById('mBTime').value;
+    var bp=document.getElementById('mBPlace').value;
+    var ba=document.getElementById('mBAgenda').value.split('\n').filter(function(l){return l.trim();}).map(function(l){return l.replace(/^\d+\.\s*/,'');});
+    baithaks.unshift({date:bd?new Date(bd+' 00:00'):new Date(),title:txt,time:bt,place:bp,agenda:ba});
+    setCol1('baithak');
+  } else if(mMode==='notice'){
+    var nd=document.getElementById('mNDate').value;
+    var nt=document.getElementById('mNType').value;
+    var nCols={urgent:'#E24B4A',normal:'#1565C0',info:'#2E7D32'};
+    var nBgs={urgent:'background:#FCEBEE;color:#A32D2D;border-color:#F09595',normal:'background:#E3F2FD;color:#0C447C;border-color:#90CAF9',info:'background:#EAF3DE;color:#3B6D11;border-color:#97C459'};
+    var nLbls={urgent:'अतिआवश्यक',normal:'सामान्य',info:'सूचनार्थ'};
+    var item=document.createElement('div');item.className='ni';
+    item.dataset.search=(txt+' '+nd+' '+nLbls[nt]).toLowerCase();
+    item.innerHTML='<div class="nd" style="background:'+nCols[nt]+'"></div><div><div class="nt">'+txt+'<span class="badge" style="'+nBgs[nt]+'">'+nLbls[nt]+'</span></div>'+(nd?'<div class="ndt">'+nd+'</div>':'')+'</div>';
+    document.getElementById('col3body').appendChild(item);
+  }
+  document.querySelectorAll('.modal input,.modal textarea').forEach(function(e){if(e.type!=='select-one')e.value='';});
+  closeModal();
+}
+
+function updateClock(){
+  var n=new Date();
+  document.getElementById('clock').textContent=String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0')+':'+String(n.getSeconds()).padStart(2,'0');
+  document.getElementById('dateStr').textContent=wdays[n.getDay()]+', '+n.getDate()+' '+months[n.getMonth()]+' '+n.getFullYear();
+}
+
+renderCol1();renderCol2();renderCal();updateClock();setInterval(updateClock,1000);
+</script>
